@@ -14,7 +14,7 @@ Usage from a scratchpad script:
     import sys, os
     sys.path.insert(0, os.path.expanduser("~/.claude/skills/homebox-add"))
     from homebox import get, search, by_asset, create, update, attach, verify, \
-                        location_id, item_type_id
+                        locations, location_by_name, location_id, item_type_id
 """
 import json, os, subprocess
 
@@ -69,6 +69,38 @@ def item_type_id():
 def location_id(known_asset_id):
     """Read a location's id off any item already living there."""
     return get(f"/entities/{by_asset(known_asset_id)}")["parent"]["id"]
+
+
+def locations():
+    """[(name, id), ...] flattened from the tree, nested names joined with ' > '.
+
+    GET /entities returns items only and takes no entity-type filter, so the tree
+    is the only way to enumerate locations. Works on an empty inventory, unlike
+    location_id() above, which needs an item to already live there.
+    """
+    out = []
+
+    def walk(nodes, prefix=""):
+        for n in nodes:
+            if n.get("type") != "location":
+                continue
+            name = prefix + n["name"]
+            out.append((name, n["id"]))
+            walk(n.get("children") or [], name + " > ")
+
+    walk(get("/entities/tree"))
+    return out
+
+
+def location_by_name(name):
+    """Resolve a location name to its id. Case-insensitive, matches leaf or full path."""
+    hits = [(n, i) for n, i in locations()
+            if n.lower() == name.lower() or n.lower().endswith("> " + name.lower())]
+    if not hits:
+        raise LookupError(f"no location {name!r}; have: {[n for n, _ in locations()]}")
+    if len(hits) > 1:
+        raise LookupError(f"{name!r} is ambiguous: {[n for n, _ in hits]}")
+    return hits[0][1]
 
 
 KEEP = ["name", "description", "quantity", "assetId", "serialNumber", "modelNumber",
