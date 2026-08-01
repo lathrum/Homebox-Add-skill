@@ -253,6 +253,9 @@ then set `archived: true`. Never delete.
   your own base.
 - Auth: `Authorization: Bearer $(cat ~/.claude/homebox.key)`
 - Never paste the key into a script, note, commit, or chat message.
+- `setup-key.sh` beside this file mints a key and writes it to
+  `~/.claude/homebox.key` with mode 600, prompting for credentials so they
+  never reach argv or the transcript.
 - On 401, the key is wrong or expired: generate a new one in the Homebox web UI
   and update `~/.claude/homebox.key`.
 
