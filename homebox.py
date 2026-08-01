@@ -109,7 +109,7 @@ def location_by_name(name):
 # server tolerates (entityType survives a PUT without it).
 KEEP = ["name", "description", "quantity", "assetId", "serialNumber", "modelNumber",
         "manufacturer", "purchasePrice", "purchaseDate", "purchaseFrom", "insured",
-        "archived", "lifetimeWarranty", "warrantyDetails", "notes",
+        "archived", "lifetimeWarranty", "warrantyDetails", "warrantyExpires", "notes",
         "syncChildEntityLocations",
         "soldDate", "soldTo", "soldPrice", "soldNotes"]
 
