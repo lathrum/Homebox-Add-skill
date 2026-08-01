@@ -51,7 +51,7 @@ the make, official product name, and specs, and to fill `description` and
 ```bash
 KEY=$(cat ~/.claude/homebox.key)
 curl -s -H "Authorization: Bearer $KEY" \
-  "http://192.168.1.100:3100/api/v1/entities?q=<model-or-name>"
+  "$HOMEBOX_URL/entities?q=<model-or-name>"
 ```
 
 Search the **model number**, not just the name. If a plausible match exists, stop
@@ -66,7 +66,7 @@ any item already stored there:
 
 ```bash
 curl -s -H "Authorization: Bearer $KEY" \
-  "http://192.168.1.100:3100/api/v1/assets/<any-existing-asset-id>" | python -c "import json,sys; print(json.load(sys.stdin)['items'][0]['parent'])"
+  "$HOMEBOX_URL/assets/<any-existing-asset-id>" | python -c "import json,sys; print(json.load(sys.stdin)['items'][0]['parent'])"
 ```
 
 ### 4. Source a product photo
@@ -148,7 +148,12 @@ then set `archived: true`. Never delete.
 
 ## Connection
 
-- Base: `http://192.168.1.100:3100/api/v1` (edit to your instance; see README)
+- Base: set `HOMEBOX_URL`, or create a `homebox_local.py` beside `homebox.py`
+  with `BASE = "https://homebox.example.com/api/v1"`. Both are gitignored, so
+  your instance URL never enters the repo and a fork stays safe to push. Falls
+  back to the `http://192.168.1.100:3100/api/v1` placeholder.
+- The shell snippets below use `$HOMEBOX_URL`; export it first, or substitute
+  your own base.
 - Auth: `Authorization: Bearer $(cat ~/.claude/homebox.key)`
 - Never paste the key into a script, note, commit, or chat message.
 - On 401, the key is wrong or expired: generate a new one in the Homebox web UI

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# Local, untracked instance config and workflow overlay.
+# Keeps your instance URL and personal capture pipeline out of the repo so a
+# fork stays safe to push.
+homebox_local.py
+LOCAL.md

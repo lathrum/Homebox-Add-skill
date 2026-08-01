@@ -2,8 +2,13 @@
 
 Must stay a sibling of SKILL.md.
 
-Configure BASE below for your instance (see README). The API key is read
-from ~/.claude/homebox.key.
+Point it at your instance in any of three ways, first match wins:
+  1. HOMEBOX_URL in the environment
+  2. a homebox_local.py beside this file, defining BASE
+  3. the placeholder default below
+
+Option 2 keeps your instance URL out of the repo, so a fork stays clean to
+push. The API key is read from ~/.claude/homebox.key and is never tracked.
 
 Usage from a scratchpad script:
     import sys, os
@@ -13,8 +18,22 @@ Usage from a scratchpad script:
 """
 import json, os, subprocess
 
-KEY  = open(os.path.expanduser("~/.claude/homebox.key")).read().strip()
-BASE = "http://192.168.1.100:3100/api/v1"
+KEY = open(os.path.expanduser("~/.claude/homebox.key")).read().strip()
+
+PLACEHOLDER = "http://192.168.1.100:3100/api/v1"
+
+
+def _base():
+    if os.environ.get("HOMEBOX_URL"):
+        return os.environ["HOMEBOX_URL"].rstrip("/")
+    try:
+        from homebox_local import BASE as local     # gitignored, never shipped
+        return local.rstrip("/")
+    except ImportError:
+        return PLACEHOLDER
+
+
+BASE = _base()
 
 
 def curl(args):
