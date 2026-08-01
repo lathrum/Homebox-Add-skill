@@ -103,9 +103,14 @@ def location_by_name(name):
     return hits[0][1]
 
 
+# Every scalar repo.EntityUpdate accepts, checked against /swagger/doc.json.
+# `id` and `parentId` are set explicitly below; `tagIds` and `fields` need
+# remapping and are handled separately; `entityTypeId` is the one omission the
+# server tolerates (entityType survives a PUT without it).
 KEEP = ["name", "description", "quantity", "assetId", "serialNumber", "modelNumber",
         "manufacturer", "purchasePrice", "purchaseDate", "purchaseFrom", "insured",
         "archived", "lifetimeWarranty", "warrantyDetails", "notes",
+        "syncChildEntityLocations",
         "soldDate", "soldTo", "soldPrice", "soldNotes"]
 
 
@@ -119,6 +124,11 @@ def update(eid, changes):
             v = None                                  # gotcha 4: empty-date sentinel
         if v not in (None, ""):
             body[k] = v
+    # PUT deletes tags and custom fields outright when they are omitted. Neither
+    # round-trips by name: GET returns `tags` as objects while PUT wants `tagIds`,
+    # and `fields` has no matching KEEP entry.
+    body["tagIds"] = [t["id"] for t in (d.get("tags") or [])]
+    body["fields"] = d.get("fields") or []
     body.update(changes)
     out = json.loads(curl(["-X", "PUT", "-H", "Content-Type: application/json",
                            "-d", json.dumps(body), f"{BASE}/entities/{eid}"]))

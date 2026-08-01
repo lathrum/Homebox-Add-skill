@@ -221,6 +221,17 @@ then set `archived: true`. Never delete.
    only the basename, silently: `"Device label - S/N, MAC"` is stored as `"N, MAC"`.
    Write `S-N` or `and` instead. Fix an existing one with
    `PUT /entities/{id}/attachments/{attachment_id}` — `{"title": ..., "type": ...}`.
+9. **PUT is a full replace: anything omitted is deleted, not left alone.** `assetId`
+   (gotcha 1) is one instance of a general rule. `update()` rebuilds the body from
+   `KEEP`, so a field missing from that list survives the write that sets it and is
+   then blanked by the *next* update to the item. `KEEP` covers every scalar
+   `repo.EntityUpdate` accepts in `/swagger/doc.json`; re-diff it if your Homebox
+   version differs. Two fields cannot round-trip by name and are handled explicitly
+   in `update()` — GET returns `tags` as objects while PUT wants `tagIds`, and custom
+   `fields` has no `KEEP` entry at all. Both are wiped by omission, along with
+   `syncChildEntityLocations`. `entityTypeId` is the one omission the server
+   tolerates. When adding a field, extend `KEEP` and check the GET name matches the
+   PUT name.
 
 ## Connection
 
